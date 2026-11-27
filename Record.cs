@@ -8,7 +8,14 @@ public record RecipeDto(
     string Name,
     string Category,
     int PrepTimeMinutes,
-    List<string> Ingredients);
+    List<IngredientDto> Ingredients);
+
+/// <summary>
+/// Bahan resep (hanya data, tanpa Id) yang dikirim ke/dari client.
+/// </summary>
+public record IngredientDto(
+    string Name,
+    string Quantity);
 
 /// <summary>
 /// Bentuk data yang dikirim client saat membuat resep baru.
@@ -18,4 +25,4 @@ public record CreateRecipeRequest(
     string Name,
     string Category,
     int PrepTimeMinutes,
-    List<string> Ingredients);
+    List<IngredientDto> Ingredients);

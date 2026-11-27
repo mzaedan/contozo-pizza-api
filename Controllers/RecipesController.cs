@@ -9,11 +9,71 @@ public class RecipesController : ControllerBase
     // Penyimpanan sementara di memori, hanya untuk latihan.
     private static readonly List<Recipe> _recipes =
     [
-        new Recipe { Id = 1, Name = "Spaghetti Bolognese", Category = "Pasta", PrepTimeMinutes = 40, Ingredients = ["Spaghetti", "Ground beef", "Tomato sauce"] },
-        new Recipe { Id = 2, Name = "Chicken Curry", Category = "Main", PrepTimeMinutes = 35, Ingredients = ["Chicken", "Curry paste", "Coconut milk"] },
-        new Recipe { Id = 3, Name = "Vegetable Stir Fry", Category = "Vegetarian", PrepTimeMinutes = 20, Ingredients = ["Broccoli", "Carrot", "Soy sauce"] },
-        new Recipe { Id = 4, Name = "Beef Tacos", Category = "Mexican", PrepTimeMinutes = 30, Ingredients = ["Tortilla", "Ground beef", "Cheddar"] },
-        new Recipe { Id = 5, Name = "Grilled Salmon", Category = "Seafood", PrepTimeMinutes = 25, Ingredients = ["Salmon", "Lemon", "Olive oil"] }
+        new Recipe
+        {
+            Id = 1,
+            Name = "Spaghetti Bolognese",
+            Category = "Pasta",
+            PrepTimeMinutes = 40,
+            Ingredients =
+            [
+                new Ingredient { Name = "Spaghetti", Quantity = "200 g" },
+                new Ingredient { Name = "Ground beef", Quantity = "250 g" },
+                new Ingredient { Name = "Tomato sauce", Quantity = "1 can" }
+            ]
+        },
+        new Recipe
+        {
+            Id = 2,
+            Name = "Chicken Curry",
+            Category = "Main",
+            PrepTimeMinutes = 35,
+            Ingredients =
+            [
+                new Ingredient { Name = "Chicken", Quantity = "500 g" },
+                new Ingredient { Name = "Curry paste", Quantity = "2 tbsp" },
+                new Ingredient { Name = "Coconut milk", Quantity = "400 ml" }
+            ]
+        },
+        new Recipe
+        {
+            Id = 3,
+            Name = "Vegetable Stir Fry",
+            Category = "Vegetarian",
+            PrepTimeMinutes = 20,
+            Ingredients =
+            [
+                new Ingredient { Name = "Broccoli", Quantity = "1 head" },
+                new Ingredient { Name = "Carrot", Quantity = "2 pcs" },
+                new Ingredient { Name = "Soy sauce", Quantity = "3 tbsp" }
+            ]
+        },
+        new Recipe
+        {
+            Id = 4,
+            Name = "Beef Tacos",
+            Category = "Mexican",
+            PrepTimeMinutes = 30,
+            Ingredients =
+            [
+                new Ingredient { Name = "Tortilla", Quantity = "6 pcs" },
+                new Ingredient { Name = "Ground beef", Quantity = "300 g" },
+                new Ingredient { Name = "Cheddar", Quantity = "100 g" }
+            ]
+        },
+        new Recipe
+        {
+            Id = 5,
+            Name = "Grilled Salmon",
+            Category = "Seafood",
+            PrepTimeMinutes = 25,
+            Ingredients =
+            [
+                new Ingredient { Name = "Salmon", Quantity = "2 fillets" },
+                new Ingredient { Name = "Lemon", Quantity = "1 pc" },
+                new Ingredient { Name = "Olive oil", Quantity = "2 tbsp" }
+            ]
+        }
     ];
 
     private static int _nextId = _recipes.Max(r => r.Id) + 1;
@@ -56,6 +116,8 @@ public class RecipesController : ControllerBase
             Category = request.Category,
             PrepTimeMinutes = request.PrepTimeMinutes,
             Ingredients = request.Ingredients
+                .Select(i => new Ingredient { Name = i.Name, Quantity = i.Quantity })
+                .ToList()
         };
 
         _recipes.Add(recipe);
@@ -83,5 +145,7 @@ public class RecipesController : ControllerBase
         recipe.Name,
         recipe.Category,
         recipe.PrepTimeMinutes,
-        recipe.Ingredients);
+        recipe.Ingredients
+            .Select(i => new IngredientDto(i.Name, i.Quantity))
+            .ToList());
 }

@@ -10,5 +10,5 @@ public class Recipe
 
     public int PrepTimeMinutes { get; set; }
 
-    public List<string> Ingredients { get; set; } = [];
+    public List<Ingredient> Ingredients { get; set; } = [];
 }
