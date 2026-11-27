@@ -1,0 +1,18 @@
+@ContosoRecipes_HostAddress = http://localhost:5185
+
+GET {{ContosoRecipes_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{ContosoRecipes_HostAddress}}/weatherforecast/summaries
+Accept: application/json
+
+###
+
+GET {{ContosoRecipes_HostAddress}}/recipes
+Accept: application/json
+
+###
+
+
