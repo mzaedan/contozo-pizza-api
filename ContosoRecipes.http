@@ -15,4 +15,34 @@ Accept: application/json
 
 ###
 
+# Payload valid -> 201 Created
+POST {{ContosoRecipes_HostAddress}}/api/recipes
+Content-Type: application/json
+
+{
+  "title": "Nasi Goreng",
+  "description": "Nasi goreng spesial",
+  "directions": ["Tumis bumbu", "Masukkan nasi", "Aduk rata"],
+  "tags": ["Indonesian", "Quick"],
+  "ingredients": [
+    { "name": "Nasi", "amount": "2", "unit": "porsi" },
+    { "name": "Telur", "amount": "1", "unit": "butir" }
+  ]
+}
+
+###
+
+# Payload tidak valid -> 400 Bad Request (judul & nama bahan kosong)
+POST {{ContosoRecipes_HostAddress}}/api/recipes
+Content-Type: application/json
+
+{
+  "title": "",
+  "ingredients": [
+    { "name": "", "amount": "1", "unit": "pcs" }
+  ]
+}
+
+###
+
 

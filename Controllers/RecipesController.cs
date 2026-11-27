@@ -11,125 +11,117 @@ public class RecipesController : ControllerBase
     [
         new Recipe
         {
-            Id = 1,
-            Name = "Spaghetti Bolognese",
-            Category = "Pasta",
-            PrepTimeMinutes = 40,
+            RecipeId = "1",
+            Title = "Spaghetti Bolognese",
+            Updated = new DateTime(2026, 1, 1),
             Ingredients =
             [
-                new Ingredient { Name = "Spaghetti", Quantity = "200 g" },
-                new Ingredient { Name = "Ground beef", Quantity = "250 g" },
-                new Ingredient { Name = "Tomato sauce", Quantity = "1 can" }
+                new Ingredient { Name = "Spaghetti", Amount = "200 g" },
+                new Ingredient { Name = "Ground beef", Amount = "250 g" },
+                new Ingredient { Name = "Tomato sauce", Amount = "1 can" }
             ]
         },
         new Recipe
         {
-            Id = 2,
-            Name = "Chicken Curry",
-            Category = "Main",
-            PrepTimeMinutes = 35,
+            RecipeId = "2",
+            Title = "Chicken Curry",
+            Updated = new DateTime(2026, 1, 2),
             Ingredients =
             [
-                new Ingredient { Name = "Chicken", Quantity = "500 g" },
-                new Ingredient { Name = "Curry paste", Quantity = "2 tbsp" },
-                new Ingredient { Name = "Coconut milk", Quantity = "400 ml" }
+                new Ingredient { Name = "Chicken", Amount = "500 g" },
+                new Ingredient { Name = "Curry paste", Amount = "2 tbsp" },
+                new Ingredient { Name = "Coconut milk", Amount = "400 ml" }
             ]
         },
         new Recipe
         {
-            Id = 3,
-            Name = "Vegetable Stir Fry",
-            Category = "Vegetarian",
-            PrepTimeMinutes = 20,
+            RecipeId = "3",
+            Title = "Vegetable Stir Fry",
+            Updated = new DateTime(2026, 1, 3),
             Ingredients =
             [
-                new Ingredient { Name = "Broccoli", Quantity = "1 head" },
-                new Ingredient { Name = "Carrot", Quantity = "2 pcs" },
-                new Ingredient { Name = "Soy sauce", Quantity = "3 tbsp" }
+                new Ingredient { Name = "Broccoli", Amount = "1 head" },
+                new Ingredient { Name = "Carrot", Amount = "2 pcs" },
+                new Ingredient { Name = "Soy sauce", Amount = "3 tbsp" }
             ]
         },
         new Recipe
         {
-            Id = 4,
-            Name = "Beef Tacos",
-            Category = "Mexican",
-            PrepTimeMinutes = 30,
+            RecipeId = "4",
+            Title = "Beef Tacos",
+            Updated = new DateTime(2026, 1, 4),
             Ingredients =
             [
-                new Ingredient { Name = "Tortilla", Quantity = "6 pcs" },
-                new Ingredient { Name = "Ground beef", Quantity = "300 g" },
-                new Ingredient { Name = "Cheddar", Quantity = "100 g" }
+                new Ingredient { Name = "Tortilla", Amount = "6 pcs" },
+                new Ingredient { Name = "Ground beef", Amount = "300 g" },
+                new Ingredient { Name = "Cheddar", Amount = "100 g" }
             ]
         },
         new Recipe
         {
-            Id = 5,
-            Name = "Grilled Salmon",
-            Category = "Seafood",
-            PrepTimeMinutes = 25,
+            RecipeId = "5",
+            Title = "Grilled Salmon",
+            Updated = new DateTime(2026, 1, 5),
             Ingredients =
             [
-                new Ingredient { Name = "Salmon", Quantity = "2 fillets" },
-                new Ingredient { Name = "Lemon", Quantity = "1 pc" },
-                new Ingredient { Name = "Olive oil", Quantity = "2 tbsp" }
+                new Ingredient { Name = "Salmon", Amount = "2 fillets" },
+                new Ingredient { Name = "Lemon", Amount = "1 pc" },
+                new Ingredient { Name = "Olive oil", Amount = "2 tbsp" }
             ]
         }
     ];
 
-    private static int _nextId = _recipes.Max(r => r.Id) + 1;
+    private static int _nextId = _recipes.Max(r => int.Parse(r.RecipeId)) + 1;
 
     [HttpGet]
-    public ActionResult<IEnumerable<RecipeDto>> GetRecipes([FromQuery] int count = 5)
+    public ActionResult<IEnumerable<Recipe>> GetRecipes([FromQuery] int count = 5)
     {
         var recipes = _recipes
-            .Take(count)
-            .Select(ToDto);
+            .Take(count);
 
         return Ok(recipes);
     }
 
-    [HttpGet("{id:int}")]
-    public ActionResult<RecipeDto> GetRecipe(int id)
+    [HttpGet("{id}")]
+    public ActionResult<Recipe> GetRecipe(string id)
     {
-        var recipe = _recipes.FirstOrDefault(r => r.Id == id);
+        var recipe = _recipes.FirstOrDefault(r => r.RecipeId == id);
 
         if (recipe is null)
         {
             return NotFound($"Recipe with id {id} not found.");
         }
 
-        return Ok(ToDto(recipe));
+        return Ok(recipe);
     }
 
     [HttpPost]
-    public ActionResult<RecipeDto> CreateNewRecipe([FromBody] CreateRecipeRequest request)
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public ActionResult<Recipe> CreateNewRecipe([FromBody] CreateRecipeRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Name))
-        {
-            return BadRequest("Recipe name is required.");
-        }
-
+        // [ApiController] otomatis memvalidasi request berdasarkan [Required]
+        // di CreateRecipeRequest, lalu mengembalikan 400 bila tidak valid.
         var recipe = new Recipe
         {
-            Id = _nextId++,
-            Name = request.Name,
-            Category = request.Category,
-            PrepTimeMinutes = request.PrepTimeMinutes,
-            Ingredients = request.Ingredients
-                .Select(i => new Ingredient { Name = i.Name, Quantity = i.Quantity })
-                .ToList()
+            RecipeId = (_nextId++).ToString(),
+            Title = request.Title,
+            Description = request.Description,
+            Directions = request.Directions,
+            Tags = request.Tags,
+            Ingredients = request.Ingredients,
+            Updated = DateTime.UtcNow
         };
 
         _recipes.Add(recipe);
 
-        var dto = ToDto(recipe);
-        return CreatedAtAction(nameof(GetRecipe), new { id = recipe.Id }, dto);
+        return CreatedAtAction(nameof(GetRecipe), new { id = recipe.RecipeId }, recipe);
     }
 
-    [HttpDelete("{id:int}")]
-    public IActionResult DeleteRecipe(int id)
+    [HttpDelete("{id}")]
+    public IActionResult DeleteRecipe(string id)
     {
-        var recipe = _recipes.FirstOrDefault(r => r.Id == id);
+        var recipe = _recipes.FirstOrDefault(r => r.RecipeId == id);
 
         if (recipe is null)
         {
@@ -139,13 +131,4 @@ public class RecipesController : ControllerBase
         _recipes.Remove(recipe);
         return NoContent();
     }
-
-    private static RecipeDto ToDto(Recipe recipe) => new(
-        recipe.Id,
-        recipe.Name,
-        recipe.Category,
-        recipe.PrepTimeMinutes,
-        recipe.Ingredients
-            .Select(i => new IngredientDto(i.Name, i.Quantity))
-            .ToList());
 }

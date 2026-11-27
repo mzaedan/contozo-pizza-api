@@ -12,8 +12,22 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Recipe>()
+            .HasKey(r => r.RecipeId);
+        modelBuilder.Entity<Ingredient>()
+            .HasKey(i => i.Name);
+
+        // Ingredients = koleksi utama (cascade delete)
+        modelBuilder.Entity<Recipe>()
             .HasMany(r => r.Ingredients)
             .WithOne()
+            .HasForeignKey("RecipeId")
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Tags = koleksi tambahan, tanpa cascade
+        modelBuilder.Entity<Recipe>()
+            .HasMany(r => r.Tags)
+            .WithOne()
+            .HasForeignKey("TagRecipeId")
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
