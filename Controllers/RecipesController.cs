@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ContosoRecipes.Controllers;
@@ -93,6 +94,52 @@ public class RecipesController : ControllerBase
         }
 
         return Ok(recipe);
+    }
+
+    [HttpPatch("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult UpdateRecipe(string id, [FromBody] JsonPatchDocument<CreateRecipeRequest>? patchDoc)
+    {
+        if (patchDoc is null)
+        {
+            return BadRequest("Patch document is required.");
+        }
+
+        var recipe = _recipes.FirstOrDefault(r => r.RecipeId == id);
+
+        if (recipe is null)
+        {
+            return NotFound($"Recipe with id {id} not found.");
+        }
+
+        // Terapkan patch ke DTO, bukan langsung ke entity,
+        // supaya RecipeId dan Updated tidak bisa diubah dari luar.
+        var dto = new CreateRecipeRequest
+        {
+            Title = recipe.Title,
+            Description = recipe.Description,
+            Directions = recipe.Directions,
+            Tags = recipe.Tags,
+            Ingredients = recipe.Ingredients
+        };
+
+        patchDoc.ApplyTo(dto, ModelState);
+
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        recipe.Title = dto.Title;
+        recipe.Description = dto.Description;
+        recipe.Directions = dto.Directions;
+        recipe.Tags = dto.Tags;
+        recipe.Ingredients = dto.Ingredients;
+        recipe.Updated = DateTime.UtcNow;
+
+        return NoContent();
     }
 
     [HttpPost]

@@ -1,15 +1,5 @@
 @ContosoRecipes_HostAddress = http://localhost:5185
 
-GET {{ContosoRecipes_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
-
-GET {{ContosoRecipes_HostAddress}}/weatherforecast/summaries
-Accept: application/json
-
-###
-
 GET {{ContosoRecipes_HostAddress}}/recipes
 Accept: application/json
 
@@ -42,6 +32,27 @@ Content-Type: application/json
     { "name": "", "amount": "1", "unit": "pcs" }
   ]
 }
+
+###
+
+# Patch judul resep dan tambah bahan baru -> 204 No Content
+PATCH {{ContosoRecipes_HostAddress}}/api/recipes/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/title", "value": "Uji Patch" },
+  { "op": "add", "path": "/ingredients/-", "value": { "name": "Basil", "amount": "1", "unit": "tbsp" } }
+]
+
+###
+
+# Patch dengan path salah -> 400 Bad Request
+PATCH {{ContosoRecipes_HostAddress}}/api/recipes/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/tidakAda", "value": "x" }
+]
 
 ###
 
