@@ -14,7 +14,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Recipe>()
             .HasKey(r => r.RecipeId);
         modelBuilder.Entity<Ingredient>()
-            .HasKey(i => i.Name);
+            .HasKey(i => i.IngredientId);
 
         // Ingredients = koleksi utama (cascade delete)
         modelBuilder.Entity<Recipe>()

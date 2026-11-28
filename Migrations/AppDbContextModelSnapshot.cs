@@ -25,10 +25,17 @@ namespace ContosoRecipes.Migrations
 
             modelBuilder.Entity("ContosoRecipes.Ingredient", b =>
                 {
-                    b.Property<string>("Name")
-                        .HasColumnType("text");
+                    b.Property<int>("IngredientId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IngredientId"));
 
                     b.Property<string>("Amount")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("RecipeId")
@@ -40,7 +47,7 @@ namespace ContosoRecipes.Migrations
                     b.Property<string>("Unit")
                         .HasColumnType("text");
 
-                    b.HasKey("Name");
+                    b.HasKey("IngredientId");
 
                     b.HasIndex("RecipeId");
 

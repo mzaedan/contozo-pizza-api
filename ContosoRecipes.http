@@ -1,6 +1,14 @@
 @ContosoRecipes_HostAddress = http://localhost:5185
+@recipeId = ganti-dengan-id-dari-response-POST
 
-GET {{ContosoRecipes_HostAddress}}/recipes
+# Ambil 5 resep pertama, mulai dari offset 0
+GET {{ContosoRecipes_HostAddress}}/api/recipes?count=5&offset=0
+Accept: application/json
+
+###
+
+# Ambil resep berdasarkan id
+GET {{ContosoRecipes_HostAddress}}/api/recipes/{{recipeId}}
 Accept: application/json
 
 ###
@@ -55,5 +63,8 @@ Content-Type: application/json-patch+json
 ]
 
 ###
+
+# Hapus resep -> 204 No Content
+DELETE {{ContosoRecipes_HostAddress}}/api/recipes/{{recipeId}}
 
 
